@@ -1,0 +1,17 @@
+# Test artifacts
+tokens/
+responses/
+test-results.log
+/tmp/test-*.txt
+/tmp/create-*.json
+
+# OS files
+.DS_Store
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+

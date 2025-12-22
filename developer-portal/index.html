@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ace Validator Assessment Service - Developer Portal</title>
+    <link rel="stylesheet" type="text/css" href="https://unpkg.com/swagger-ui-dist@5.10.5/swagger-ui.css" />
+    <style>
+        html {
+            box-sizing: border-box;
+            overflow: -moz-scrollbars-vertical;
+            overflow-y: scroll;
+        }
+        *, *:before, *:after {
+            box-sizing: inherit;
+        }
+        body {
+            margin:0;
+            background: #fafafa;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        .header p {
+            margin: 5px 0 0 0;
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        .auth-panel {
+            background: white;
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .auth-panel h3 {
+            margin: 0 0 15px 0;
+            font-size: 18px;
+            color: #333;
+        }
+        .auth-form {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        .auth-form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        .auth-form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+            font-size: 14px;
+        }
+        .auth-form-group input, .auth-form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: monospace;
+        }
+        .auth-form-group input:focus, .auth-form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #059669;
+        }
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 12px;
+            margin-top: 15px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #1565c0;
+        }
+        .info-box strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+        #swagger-ui {
+            padding: 20px;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .error {
+            background: #fee;
+            border: 1px solid #fcc;
+            color: #c33;
+            padding: 15px;
+            margin: 20px;
+            border-radius: 4px;
+        }
+        .token-preview {
+            font-size: 11px;
+            color: #666;
+            margin-top: 5px;
+            word-break: break-all;
+            max-height: 60px;
+            overflow-y: auto;
+        }
+        .help-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 10px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+        }
+        .help-text code {
+            background: #fff;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+        .api-selector {
+            background: white;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .api-selector h3 {
+            margin: 0 0 10px 0;
+            font-size: 16px;
+            color: #333;
+        }
+        .api-selector select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            background: white;
+            cursor: pointer;
+        }
+        .api-selector select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🔧 Ace Validator Assessment Service</h1>
+        <p>Developer Portal - API Testing & Documentation</p>
+    </div>
+
+    <div class="auth-panel">
+        <h3>🔐 Authentication Configuration</h3>
+        <div class="auth-form">
+            <div class="auth-form-group">
+                <label for="jwt-secret">JWT Secret:</label>
+                <input type="text" id="jwt-secret" placeholder="your-jwt-secret-key" value="your-jwt-secret-key">
+            </div>
+            <div class="auth-form-group">
+                <label for="user-role">User Role:</label>
+                <select id="user-role">
+                    <option value="ADMIN">Admin (admin-user-001)</option>
+                    <option value="LEAD_VALIDATOR">Lead Validator (admin-user-002)</option>
+                    <option value="VALIDATOR">Validator (admin-user-003)</option>
+                </select>
+            </div>
+            <div class="auth-buttons">
+                <button class="btn btn-primary" onclick="applyToken()">Apply Token</button>
+                <button class="btn btn-secondary" onclick="clearToken()">Clear</button>
+            </div>
+        </div>
+        <div class="auth-form-group" style="margin-top: 15px;">
+            <label for="jwt-token">JWT Token (or paste manually):</label>
+            <input type="text" id="jwt-token" placeholder="Paste JWT token here or generate above" style="font-size: 12px;">
+            <div class="token-preview" id="token-preview"></div>
+        </div>
+        <div class="help-text">
+            <strong>💡 How to get a JWT token:</strong><br>
+            1. Generate tokens using the script: <code>cd ../scripts && ./generate-jwt.sh</code><br>
+            2. Copy the token from <code>tokens/tokens.env</code> (e.g., <code>TOKEN_ADMIN=...</code>)<br>
+            3. Paste the token value above and click "Apply Token"<br>
+            <br>
+            <strong>Available tokens:</strong><br>
+            • <code>TOKEN_ADMIN</code> - Admin user (admin-user-001)<br>
+            • <code>TOKEN_LEAD_VALIDATOR</code> - Lead Validator (admin-user-002)<br>
+            • <code>TOKEN_VALIDATOR</code> - Validator (admin-user-003)
+        </div>
+        <div class="info-box">
+            <strong>ℹ️ Quick Start:</strong>
+            <ol style="margin: 5px 0; padding-left: 20px;">
+                <li>Generate JWT tokens using <code>../scripts/generate-jwt.sh</code></li>
+                <li>Copy token from <code>tokens/tokens.env</code> and paste above</li>
+                <li>Click "Apply Token" to authenticate API requests</li>
+                <li>Browse and test APIs in the Swagger UI below</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="api-selector">
+        <h3>📋 Quick API Navigation</h3>
+        <select id="api-selector" onchange="navigateToAPI(this.value)">
+            <option value="">Select an API endpoint...</option>
+            <optgroup label="Projects">
+                <option value="post-/v1/projects" selected>Create Project (POST /v1/projects)</option>
+                <option value="get-/v1/projects">List Projects (GET /v1/projects)</option>
+                <option value="patch-/v1/projects/{project_id}">Update Project (PATCH /v1/projects/{project_id})</option>
+            </optgroup>
+            <optgroup label="Assessments">
+                <option value="get-/v1/assessment-items">List Assessment Items (GET /v1/assessment-items)</option>
+                <option value="post-/v1/projects/{project_id}/assessments/{assessment_id}/items">Create Assessment Items (POST)</option>
+                <option value="patch-/v1/projects/{project_id}/assessments/{assessment_id}/items/{assessment_item_id}">Update Assessment Item (PATCH)</option>
+            </optgroup>
+            <optgroup label="UoCs">
+                <option value="get-/v1/uocs">List UoCs (GET /v1/uocs)</option>
+            </optgroup>
+            <optgroup label="User Roles">
+                <option value="post-/v1/projects/{project_id}/user-roles">Add User Roles (POST)</option>
+                <option value="put-/v1/projects/{project_id}/user-roles/{org_user_id}">Update User Roles (PUT)</option>
+            </optgroup>
+            <optgroup label="Discussion Threads">
+                <option value="get-/v1/discussion-threads/{discussion_thread_id}/items">List Thread Items (GET)</option>
+                <option value="post-/v1/discussion-threads/{discussion_thread_id}/items">Create Thread Item (POST)</option>
+            </optgroup>
+            <optgroup label="Files">
+                <option value="post-/v1/files/upload-signed-url">Generate Signed URL (POST)</option>
+            </optgroup>
+            <optgroup label="IAM">
+                <option value="post-/v1/org-users">Create Org User (POST)</option>
+                <option value="get-/v1/orgs/{org_id}/users">List Org Users (GET)</option>
+            </optgroup>
+            <optgroup label="Payments">
+                <option value="post-/v1/projects/{project_id}/payments">Process Payment (POST)</option>
+            </optgroup>
+        </select>
+    </div>
+
+    <div id="swagger-ui"></div>
+
+    <script src="https://unpkg.com/swagger-ui-dist@5.10.5/swagger-ui-bundle.js"></script>
+    <script src="https://unpkg.com/swagger-ui-dist@5.10.5/swagger-ui-standalone-preset.js"></script>
+    <script>
+        // Configuration
+        const API_BASE_URL = 'https://ace-validator-from-proto-production.up.railway.app';
+        // Use proxy endpoint to avoid CORS issues
+        // Note: The API returns JSON with openapi_yaml field, we'll handle it in the interceptor
+        const OPENAPI_URL = '/v1/openapi.yaml';
+
+        // Fetch and process OpenAPI spec (API returns JSON with openapi_yaml field)
+        async function loadOpenAPISpec() {
+            try {
+                const response = await fetch(OPENAPI_URL);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const contentType = response.headers.get('content-type');
+                let specText;
+                
+                if (contentType && contentType.includes('application/json')) {
+                    // API returns JSON with openapi_yaml field
+                    const json = await response.json();
+                    specText = json.openapi_yaml || JSON.stringify(json, null, 2);
+                } else {
+                    // Direct YAML response
+                    specText = await response.text();
+                }
+                
+                // Initialize Swagger UI with the spec
+                window.ui = SwaggerUIBundle({
+                    spec: specText,
+                    dom_id: '#swagger-ui',
+                    deepLinking: true,
+                    docExpansion: 'list', // Expand operations list by default
+                    defaultModelsExpandDepth: 1,
+                    defaultModelExpandDepth: 1,
+                    presets: [
+                        SwaggerUIBundle.presets.apis,
+                        SwaggerUIStandalonePreset
+                    ],
+                    plugins: [
+                        SwaggerUIBundle.plugins.DownloadUrl
+                    ],
+                    layout: "StandaloneLayout",
+                    requestInterceptor: (request) => {
+                        // Add JWT token to all requests
+                        // Try to get token from input field first, then localStorage
+                        let token = document.getElementById('jwt-token')?.value?.trim();
+                        if (!token) {
+                            token = localStorage.getItem('jwt_token');
+                        }
+                        if (token) {
+                            request.headers['Authorization'] = `Bearer ${token}`;
+                        }
+                        return request;
+                    },
+                    onComplete: () => {
+                        console.log('Swagger UI loaded successfully');
+                        updateTokenPreview();
+                        
+                        // Auto-select "Create Project" API after a short delay
+                        setTimeout(() => {
+                            navigateToAPI('post-/v1/projects');
+                            // Update dropdown to show selected API
+                            document.getElementById('api-selector').value = 'post-/v1/projects';
+                        }, 500);
+                    },
+                    onFailure: (data) => {
+                        document.getElementById('swagger-ui').innerHTML = `
+                            <div class="error">
+                                <strong>Error loading OpenAPI specification</strong><br>
+                                <small>Error: ${data.message || 'Unknown error'}</small>
+                            </div>
+                        `;
+                    }
+                });
+            } catch (error) {
+                document.getElementById('swagger-ui').innerHTML = `
+                    <div class="error">
+                        <strong>Error loading OpenAPI specification</strong><br>
+                        Unable to fetch from: ${OPENAPI_URL}<br>
+                        <small>Error: ${error.message}</small><br><br>
+                        <strong>Possible solutions:</strong>
+                        <ul>
+                            <li>Check if the API server is running</li>
+                            <li>Verify the OpenAPI URL is correct</li>
+                            <li>Check browser console for detailed error</li>
+                            <li>Try opening the OpenAPI URL directly: <a href="${OPENAPI_URL}" target="_blank">${OPENAPI_URL}</a></li>
+                        </ul>
+                    </div>
+                `;
+            }
+        }
+        
+        // Navigate to a specific API endpoint
+        function navigateToAPI(apiPath) {
+            if (!apiPath || !window.ui) {
+                return;
+            }
+            
+            // Parse the API path (format: "method-path")
+            const parts = apiPath.split('-');
+            if (parts.length < 2) return;
+            
+            const method = parts[0].toUpperCase();
+            const path = '/' + parts.slice(1).join('/');
+            
+            // Wait a bit for Swagger UI to fully render
+            setTimeout(() => {
+                // Try multiple selectors to find the operation
+                const selectors = [
+                    `[data-path="${path}"][data-method="${method.toLowerCase()}"]`,
+                    `.opblock[data-path="${path}"] .opblock-summary[data-method="${method.toLowerCase()}"]`,
+                    `.opblock-tag-section[data-tag] .opblock[data-path="${path}"]`
+                ];
+                
+                let operationElement = null;
+                for (const selector of selectors) {
+                    operationElement = document.querySelector(selector);
+                    if (operationElement) break;
+                }
+                
+                // If not found, search all operations
+                if (!operationElement) {
+                    const allOperations = document.querySelectorAll('.opblock');
+                    for (let op of allOperations) {
+                        const opPath = op.getAttribute('data-path');
+                        const summary = op.querySelector('.opblock-summary');
+                        const opMethod = summary?.getAttribute('data-method') || summary?.getAttribute('class')?.match(/opblock-summary-(get|post|put|patch|delete)/)?.[1];
+                        
+                        if (opPath === path && opMethod === method.toLowerCase()) {
+                            operationElement = op;
+                            break;
+                        }
+                    }
+                }
+                
+                if (operationElement) {
+                    // Scroll to the operation
+                    operationElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    
+                    // Expand the operation if it's collapsed
+                    const summary = operationElement.querySelector('.opblock-summary') || operationElement;
+                    if (summary && !summary.classList.contains('is-open')) {
+                        summary.click();
+                    }
+                    
+                    // Highlight the operation briefly
+                    const opBlock = operationElement.closest('.opblock') || operationElement;
+                    opBlock.style.transition = 'background-color 0.3s, box-shadow 0.3s';
+                    opBlock.style.backgroundColor = '#e3f2fd';
+                    opBlock.style.boxShadow = '0 0 10px rgba(33, 150, 243, 0.5)';
+                    setTimeout(() => {
+                        opBlock.style.backgroundColor = '';
+                        opBlock.style.boxShadow = '';
+                    }, 2000);
+                } else {
+                    console.warn(`Could not find operation: ${method} ${path}`);
+                }
+            }, 300);
+        }
+        
+        // Load OpenAPI spec on page load
+        loadOpenAPISpec();
+
+        // Load token from file (helper function)
+        function loadTokenFromFile() {
+            // This would require file input, but for security reasons browsers don't allow
+            // reading arbitrary files. Users should manually copy from tokens/tokens.env
+            alert('To load a token:\n\n1. Open ../tokens/tokens.env in a text editor\n2. Copy the token value (after TOKEN_ADMIN=, TOKEN_LEAD_VALIDATOR=, or TOKEN_VALIDATOR=)\n3. Paste it in the JWT Token field above\n4. Click "Apply Token"');
+        }
+
+        function applyToken() {
+            const token = document.getElementById('jwt-token').value.trim();
+            if (!token) {
+                alert('Please enter or generate a JWT token first');
+                return;
+            }
+            
+            // Store token in localStorage
+            localStorage.setItem('jwt_token', token);
+            
+            // Update Swagger UI authorization
+            if (window.ui) {
+                try {
+                    // Try to set authorization using Swagger UI's API
+                    // For bearer tokens, we use the security scheme name
+                    window.ui.preauthorizeApiKey('bearerAuth', token);
+                } catch (e) {
+                    console.warn('Could not preauthorize API key:', e);
+                    // The requestInterceptor will still work, so this is not critical
+                }
+            }
+            
+            updateTokenPreview();
+            
+            // Show success message without blocking
+            const successMsg = document.createElement('div');
+            successMsg.textContent = '✓ Token applied! All API requests will use this token.';
+            successMsg.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #10b981; color: white; padding: 12px 20px; border-radius: 4px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); z-index: 10000; font-size: 14px;';
+            document.body.appendChild(successMsg);
+            setTimeout(() => {
+                successMsg.style.transition = 'opacity 0.3s';
+                successMsg.style.opacity = '0';
+                setTimeout(() => successMsg.remove(), 300);
+            }, 3000);
+        }
+
+        function clearToken() {
+            document.getElementById('jwt-token').value = '';
+            updateTokenPreview();
+            if (window.ui) {
+                window.ui.preauthorizeApiKey('bearerAuth', '');
+            }
+        }
+
+        function updateTokenPreview() {
+            const token = document.getElementById('jwt-token').value;
+            const preview = document.getElementById('token-preview');
+            
+            if (token) {
+                const truncated = token.length > 80 ? token.substring(0, 80) + '...' : token;
+                preview.textContent = `Token: ${truncated} (${token.length} chars)`;
+            } else {
+                preview.textContent = 'No token set';
+            }
+        }
+
+        // Load token from localStorage if available
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedToken = localStorage.getItem('jwt_token');
+            const savedSecret = localStorage.getItem('jwt_secret');
+            const savedRole = localStorage.getItem('user_role');
+            
+            if (savedSecret) document.getElementById('jwt-secret').value = savedSecret;
+            if (savedRole) document.getElementById('user-role').value = savedRole;
+            if (savedToken) {
+                document.getElementById('jwt-token').value = savedToken;
+                applyToken();
+            }
+            
+            // Save on change
+            document.getElementById('jwt-token').addEventListener('input', () => {
+                localStorage.setItem('jwt_token', document.getElementById('jwt-token').value);
+            });
+            document.getElementById('jwt-secret').addEventListener('input', () => {
+                localStorage.setItem('jwt_secret', document.getElementById('jwt-secret').value);
+            });
+            document.getElementById('user-role').addEventListener('change', () => {
+                localStorage.setItem('user_role', document.getElementById('user-role').value);
+            });
+            
+            updateTokenPreview();
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,21 @@
+services:
+  developer-portal:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ace-validator-portal
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    environment:
+      - PORT=80
+    labels:
+      - "com.ace-validator.service=developer-portal"
+      - "com.ace-validator.description=Swagger UI Developer Portal"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
