@@ -26,6 +26,7 @@ generate_jwt() {
     # Create payload with role and email
     local payload=$(cat <<EOF
 {
+  "iss": "test-issuer",
   "sub": "$email",
   "email": "$email",
   "roles": ["$role"],

@@ -17,13 +17,13 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 source "$PROJECT_ROOT/scripts/common.sh"
 
 # Ensure tokens are generated
-if [ ! -f "$PROJECT_ROOT/tokens/tokens.env" ]; then
+if [ ! -f "$PROJECT_ROOT/scripts/tokens/tokens.env" ]; then
     log_error "JWT tokens not found. Please run: cd $PROJECT_ROOT/scripts && ./generate-jwt.sh"
     exit 1
 fi
 
 # Load tokens
-source "$PROJECT_ROOT/tokens/tokens.env"
+source "$PROJECT_ROOT/scripts/tokens/tokens.env"
 
 log_info "========================================="
 log_info "Starting QA Round One - All Tests"

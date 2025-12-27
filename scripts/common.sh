@@ -29,19 +29,19 @@ NC='\033[0m' # No Color
 
 # Logging functions
 log_info() {
-    echo -e "${BLUE}[INFO]${NC} $1" | tee -a "$TEST_RESULTS_LOG"
+    echo -e "${BLUE}[INFO]${NC} $1" | tee -a "$TEST_RESULTS_LOG" >&2
 }
 
 log_success() {
-    echo -e "${GREEN}[SUCCESS]${NC} $1" | tee -a "$TEST_RESULTS_LOG"
+    echo -e "${GREEN}[SUCCESS]${NC} $1" | tee -a "$TEST_RESULTS_LOG" >&2
 }
 
 log_error() {
-    echo -e "${RED}[ERROR]${NC} $1" | tee -a "$TEST_RESULTS_LOG"
+    echo -e "${RED}[ERROR]${NC} $1" | tee -a "$TEST_RESULTS_LOG" >&2
 }
 
 log_warning() {
-    echo -e "${YELLOW}[WARNING]${NC} $1" | tee -a "$TEST_RESULTS_LOG"
+    echo -e "${YELLOW}[WARNING]${NC} $1" | tee -a "$TEST_RESULTS_LOG" >&2
 }
 
 # Make API call and save response
@@ -58,6 +58,8 @@ api_call() {
     
     curl_cmd="$curl_cmd -H 'Content-Type: application/json'"
     curl_cmd="$curl_cmd -H 'Authorization: Bearer $token'"
+    
+    log_info "  Using token: ${token:0:10}..."
     
     if [ -n "$data_file" ] && [ -f "$data_file" ]; then
         curl_cmd="$curl_cmd -d @$data_file"

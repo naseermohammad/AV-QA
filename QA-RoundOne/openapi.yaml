@@ -1,0 +1,1240 @@
+openapi: 3.0.3
+info:
+  title: Ace Validator Assessment Service API
+  description: |
+    REST API for the Ace Validator Assessment Service. This API provides endpoints for managing 
+    assessment projects, assessments, assessment items, discussion threads, payments, and user management.
+    
+    All endpoints require JWT authentication via the Authorization header.
+  version: 1.0.0
+  contact:
+    name: API Support
+    email: support@example.com
+
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+  - url: https://ace-validator-from-proto-production.up.railway.app
+    description: Production server (Railway)
+
+tags:
+  - name: Projects
+    description: Project management operations
+  - name: Assessments
+    description: Assessment and assessment item operations
+  - name: Discussion Threads
+    description: Discussion thread operations
+  - name: Payments
+    description: Payment processing operations
+  - name: UoCs
+    description: Unit of Competency operations
+  - name: User Roles
+    description: User role management operations
+  - name: Files
+    description: File upload operations
+  - name: IAM
+    description: Identity and Access Management operations
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token obtained from authentication service
+
+  schemas:
+    # Enums
+    AppRole:
+      type: string
+      enum: [ADMIN, VALIDATOR, LEAD_VALIDATOR, EXTERNAL_VALIDATOR]
+      description: Application role types
+
+    AssessmentStatus:
+      type: string
+      enum: 
+        - ASSESSMENT_NOT_STARTED
+        - ASSESSMENT_IN_PROGRESS
+        - READY_FOR_VALIDATION
+        - READY_FOR_REVIEW
+        - COMPLETED
+        - PAUSED
+        - CANCELLED
+      description: Assessment status types
+
+    ProjectStatus:
+      type: string
+      enum:
+        - PROJECT_DRAFT
+        - PROJECT_IN_PROGRESS
+        - PROJECT_IN_REVIEW
+        - PROJECT_COMPLETED
+        - PROJECT_PAUSED
+        - PROJECT_CANCELLED
+      description: Project status types
+
+    AssessmentItemStatus:
+      type: string
+      enum: [NEW, MACHINE_ASSESSED, HUMAN_ASSESSED, FINALIZED_ASSESSMENT]
+      description: Assessment item status types
+
+    EntityStatus:
+      type: string
+      enum: [ENTITY_NEW, DRAFT, ACTIVE, ARCHIVED]
+      description: Entity status types
+
+    AssessmentType:
+      type: string
+      enum: [KNOWLEDGE_BASED, SIMULATION_BASED, WORKPLACE_BASED]
+      description: Assessment type categories
+
+    AssessmentItemType:
+      type: string
+      enum: [MULTIPLE_CHOICE, TRUE_FALSE, SHORT_ANSWER, LONG_ANSWER, PROBLEM_SOLVING]
+      description: Assessment item question types
+
+    PaymentMethodType:
+      type: string
+      enum: [PAYMENT_METHOD_TYPE_UNSPECIFIED, CREDIT_CARD, BANK_ACCOUNT]
+      description: Payment method types
+
+    PaymentStatus:
+      type: string
+      enum:
+        - PAYMENT_STATUS_UNSPECIFIED
+        - PAYMENT_PENDING
+        - PAYMENT_PROCESSING
+        - PAYMENT_SUCCEEDED
+        - PAYMENT_FAILED
+        - PAYMENT_CANCELLED
+      description: Payment status types
+
+    # Core Message Types
+    PdfFile:
+      type: object
+      properties:
+        fileName:
+          type: string
+          description: Name of the PDF file
+        contentType:
+          type: string
+          description: MIME type of the file (e.g., "application/pdf")
+        urlReference:
+          type: string
+          description: URL reference to the PDF file (GCS, S3, etc.)
+
+    User:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          description: User email address
+        displayName:
+          type: string
+          description: User display name
+        status:
+          $ref: '#/components/schemas/EntityStatus'
+        fName:
+          type: string
+          description: First name
+        mName:
+          type: string
+          description: Middle name
+        lName:
+          type: string
+          description: Last name
+        cellPhone:
+          type: string
+          description: Cell phone number
+
+    OrgUser:
+      type: object
+      properties:
+        orgUserId:
+          type: string
+          description: Organization user ID
+        orgId:
+          type: string
+          description: Organization ID
+        member:
+          $ref: '#/components/schemas/User'
+
+    UserRoles:
+      type: object
+      properties:
+        user:
+          $ref: '#/components/schemas/OrgUser'
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/AppRole'
+        expertises:
+          type: array
+          items:
+            type: string
+
+    Qualification:
+      type: object
+      properties:
+        qualificationId:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        documentReference:
+          $ref: '#/components/schemas/PdfFile'
+
+    UoC:
+      type: object
+      properties:
+        uocID:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        documentReference:
+          $ref: '#/components/schemas/PdfFile'
+        qualifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Qualification'
+
+    AssessmentItem:
+      type: object
+      properties:
+        assessmentId:
+          type: string
+        assessmentItemId:
+          type: string
+        assessmentItemType:
+          $ref: '#/components/schemas/AssessmentItemType'
+        questionText:
+          type: string
+        questionDescription:
+          type: string
+        providedAssessmentMapping:
+          type: string
+        machineAssessmentMapping:
+          type: string
+        machineAssessmentMappingConfidence:
+          type: string
+        machineAssessmentMappingReason:
+          type: string
+        currentAssessmentMapping:
+          type: string
+        currentAssessmentMappingReason:
+          type: string
+        discussionThreadId:
+          type: string
+        status:
+          $ref: '#/components/schemas/AssessmentItemStatus'
+        orderNumber:
+          type: integer
+          format: int32
+        questionNumberId:
+          type: string
+          description: Question number identifier as it appears in the document (e.g., "1", "2a", "Q7")
+        pageNumber:
+          type: integer
+          format: int32
+          description: Page number where the question appears in the document
+
+    Assessment:
+      type: object
+      properties:
+        projectId:
+          type: string
+        assessmentId:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        questionPaper:
+          $ref: '#/components/schemas/PdfFile'
+        questionsMapping:
+          $ref: '#/components/schemas/PdfFile'
+        assessmentType:
+          $ref: '#/components/schemas/AssessmentType'
+        status:
+          $ref: '#/components/schemas/EntityStatus'
+        assessmentStatus:
+          $ref: '#/components/schemas/AssessmentStatus'
+        assessmentItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssessmentItem'
+
+    Project:
+      type: object
+      properties:
+        projectId:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        projectStatus:
+          $ref: '#/components/schemas/ProjectStatus'
+        discussionThreadId:
+          type: string
+        kbaAssessments:
+          $ref: '#/components/schemas/Assessment'
+        sbaAssessments:
+          $ref: '#/components/schemas/Assessment'
+        wbaAssessments:
+          $ref: '#/components/schemas/Assessment'
+        assessors:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserRoles'
+        uocID:
+          type: string
+        qualificationId:
+          type: string
+
+    DiscussionThreadItem:
+      type: object
+      properties:
+        discussionThreadId:
+          type: string
+        messageId:
+          type: string
+        message:
+          type: string
+        messageTime:
+          type: string
+          format: date-time
+        messageAuthor:
+          $ref: '#/components/schemas/User'
+
+    DiscussionThread:
+      type: object
+      properties:
+        discussionThreadId:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/DiscussionThreadItem'
+
+    PaymentMethod:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/PaymentMethodType'
+        token:
+          type: string
+          description: Payment method token from Stripe
+
+    # Request/Response Types
+    ProjectRequest:
+      type: object
+      properties:
+        project:
+          $ref: '#/components/schemas/Project'
+
+    ProjectResponse:
+      type: object
+      properties:
+        project:
+          $ref: '#/components/schemas/Project'
+
+    UpdateProjectRequest:
+      type: object
+      properties:
+        project_id:
+          type: string
+        project:
+          $ref: '#/components/schemas/Project'
+
+    ListProjectsResponse:
+      type: object
+      properties:
+        projects:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+
+    ListDiscussionThreadItemsRequest:
+      type: object
+      properties:
+        discussion_thread_id:
+          type: string
+
+    CreateDiscussionThreadItemRequest:
+      type: object
+      properties:
+        discussion_thread_id:
+          type: string
+        item:
+          $ref: '#/components/schemas/DiscussionThreadItem'
+
+    DiscussionThreadItemResponse:
+      type: object
+      properties:
+        item:
+          $ref: '#/components/schemas/DiscussionThreadItem'
+
+    PaymentRequest:
+      type: object
+      required:
+        - project_id
+        - amount
+        - currency
+      properties:
+        project_id:
+          type: string
+        amount:
+          type: integer
+          format: int64
+          description: Payment amount in cents (e.g., 1000 = $10.00)
+        currency:
+          type: string
+          description: Currency code (e.g., "usd", "eur")
+        payment_method:
+          $ref: '#/components/schemas/PaymentMethod'
+        description:
+          type: string
+
+    PaymentResponse:
+      type: object
+      properties:
+        payment_id:
+          type: string
+        project_id:
+          type: string
+        amount:
+          type: integer
+          format: int64
+        currency:
+          type: string
+        status:
+          $ref: '#/components/schemas/PaymentStatus'
+        client_secret:
+          type: string
+        message:
+          type: string
+
+    ListUoCsResponse:
+      type: object
+      properties:
+        uocs:
+          type: array
+          items:
+            $ref: '#/components/schemas/UoC'
+
+    ListAssessmentItemsResponse:
+      type: object
+      properties:
+        assessmentItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssessmentItem'
+
+    ListProjectAssessmentItemsRequest:
+      type: object
+      properties:
+        project_id:
+          type: string
+
+    CreateAssessmentItemsRequest:
+      type: object
+      required:
+        - project_id
+        - assessment_id
+        - assessmentItems
+      properties:
+        project_id:
+          type: string
+        assessment_id:
+          type: string
+        assessmentItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssessmentItem'
+
+    CreateAssessmentItemsResponse:
+      type: object
+      properties:
+        assessmentItems:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssessmentItem'
+
+    UpdateAssessmentItemRequest:
+      type: object
+      required:
+        - project_id
+        - assessment_id
+        - assessment_item_id
+        - assessmentItem
+      properties:
+        project_id:
+          type: string
+        assessment_id:
+          type: string
+        assessment_item_id:
+          type: string
+        assessmentItem:
+          $ref: '#/components/schemas/AssessmentItem'
+
+    AddAssessmentItemRequest:
+      type: object
+      required:
+        - project_id
+        - assessment_id
+        - assessmentItem
+      properties:
+        project_id:
+          type: string
+        assessment_id:
+          type: string
+        assessmentItem:
+          $ref: '#/components/schemas/AssessmentItem'
+
+    AssessmentItemResponse:
+      type: object
+      properties:
+        assessmentItem:
+          $ref: '#/components/schemas/AssessmentItem'
+
+    AddProjectUserRolesRequest:
+      type: object
+      required:
+        - project_id
+        - org_user_id
+        - roles
+      properties:
+        project_id:
+          type: string
+        org_user_id:
+          type: string
+        roles:
+          type: array
+          items:
+            $ref: '#/components/schemas/AppRole'
+        expertises:
+          type: array
+          items:
+            type: string
+
+    UpdateProjectUserRolesRequest:
+      type: object
+      required:
+        - project_id
+        - org_user_id
+        - userRoles
+      properties:
+        project_id:
+          type: string
+        org_user_id:
+          type: string
+        userRoles:
+          $ref: '#/components/schemas/UserRoles'
+
+    UserRolesResponse:
+      type: object
+      properties:
+        userRoles:
+          $ref: '#/components/schemas/UserRoles'
+
+    GenerateSignedUrlRequest:
+      type: object
+      required:
+        - file_name
+        - content_type
+      properties:
+        file_name:
+          type: string
+        content_type:
+          type: string
+        bucket_name:
+          type: string
+        expiration_minutes:
+          type: integer
+          format: int64
+          default: 15
+
+    SignedUrlResponse:
+      type: object
+      properties:
+        signed_url:
+          type: string
+        file_path:
+          type: string
+        http_url:
+          type: string
+        expiration_time:
+          type: integer
+          format: int64
+
+    CreateOrgUserRequest:
+      type: object
+      required:
+        - user
+      properties:
+        user:
+          $ref: '#/components/schemas/User'
+        orgId:
+          type: string
+
+    OrgUserResponse:
+      type: object
+      properties:
+        orgUser:
+          $ref: '#/components/schemas/OrgUser'
+
+    ListOrgUsersRequest:
+      type: object
+      properties:
+        org_id:
+          type: string
+
+    ListOrgUsersResponse:
+      type: object
+      properties:
+        orgUsers:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrgUser'
+
+    InitializeAssessmentRequest:
+      type: object
+      required:
+        - project_id
+        - assessment_id
+      properties:
+        project_id:
+          type: string
+          description: Project ID
+        assessment_id:
+          type: string
+          description: Assessment ID
+        questionPaper:
+          $ref: '#/components/schemas/PdfFile'
+          description: PDF file for the question paper
+        questionsMapping:
+          $ref: '#/components/schemas/PdfFile'
+          description: PDF file for questions mapping
+
+    AssessmentResponse:
+      type: object
+      properties:
+        assessment:
+          $ref: '#/components/schemas/Assessment'
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+        message:
+          type: string
+
+paths:
+  /v1/projects:
+    get:
+      tags:
+        - Projects
+      summary: List all projects
+      description: |
+        Returns all projects accessible to the authenticated user. For admin users, 
+        returns all projects they are admins of. User ID is extracted from JWT token.
+      operationId: listProjects
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListProjectsResponse'
+        '401':
+          description: Unauthorized - Invalid or missing JWT token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    post:
+      tags:
+        - Projects
+      summary: Create a new project
+      description: Creates a new assessment project with three default assessments (KBA, SBA, WBA)
+      operationId: createProject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectRequest'
+      responses:
+        '200':
+          description: Project created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectResponse'
+        '400':
+          description: Bad request - Invalid project data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /v1/projects/{project_id}:
+    patch:
+      tags:
+        - Projects
+      summary: Update a project
+      description: Updates an existing project. Only provided fields will be updated.
+      operationId: updateProject
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Project ID to update
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProjectRequest'
+      responses:
+        '200':
+          description: Project updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectResponse'
+        '400':
+          description: Bad request
+        '404':
+          description: Project not found
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+
+  /v1/projects/{project_id}/assessment-items:
+    get:
+      tags:
+        - Assessments
+      summary: List assessment items for a project
+      description: Returns all assessment items for a specific project
+      operationId: listProjectAssessmentItems
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Project ID
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListAssessmentItemsResponse'
+        '401':
+          description: Unauthorized
+        '404':
+          description: Project not found
+        '500':
+          description: Internal server error
+
+  /v1/projects/{project_id}/assessments/{assessment_id}/items:
+    post:
+      tags:
+        - Assessments
+      summary: Create multiple assessment items
+      description: Creates multiple assessment items for an assessment. Assessment item IDs are generated server-side.
+      operationId: createAssessmentItems
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: assessment_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateAssessmentItemsRequest'
+      responses:
+        '200':
+          description: Assessment items created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateAssessmentItemsResponse'
+        '400':
+          description: Bad request
+        '404':
+          description: Project or assessment not found
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+
+  /v1/projects/{project_id}/assessments/{assessment_id}/items/{assessment_item_id}:
+    patch:
+      tags:
+        - Assessments
+      summary: Update an assessment item
+      description: Updates an assessment item. Provided fields override existing ones.
+      operationId: updateAssessmentItem
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: assessment_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: assessment_item_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateAssessmentItemRequest'
+      responses:
+        '200':
+          description: Assessment item updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssessmentItemResponse'
+        '400':
+          description: Bad request
+        '404':
+          description: Assessment item not found
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+
+  /v1/projects/{project_id}/assessments/{assessment_id}/item:
+    post:
+      tags:
+        - Assessments
+      summary: Add a single assessment item
+      description: Adds a single assessment item to an assessment. Assessment item ID is generated server-side.
+      operationId: addAssessmentItem
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: assessment_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddAssessmentItemRequest'
+      responses:
+        '200':
+          description: Assessment item added successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssessmentItemResponse'
+        '400':
+          description: Bad request
+        '404':
+          description: Project or assessment not found
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+
+  /v1/projects/{project_id}/assessments/{assessment_id}/initialize:
+    put:
+      tags:
+        - Assessments
+      summary: Initialize an assessment
+      description: |
+        Initializes an assessment by updating the questionPaper and questionsMapping PDF fields.
+        Sets the assessment status to ASSESSMENT_IN_PROGRESS.
+        If questionPaper is provided, automatically triggers question extraction from the PDF.
+        At least one of questionPaper or questionsMapping must be provided.
+      operationId: initializeAssessment
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Project ID
+        - name: assessment_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Assessment ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InitializeAssessmentRequest'
+      responses:
+        '200':
+          description: Assessment initialized successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssessmentResponse'
+        '400':
+          description: Bad request - At least one of questionPaper or questionsMapping must be provided
+        '404':
+          description: Project or assessment not found
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+
+  /v1/projects/{project_id}/payments:
+    post:
+      tags:
+        - Payments
+      summary: Process a payment
+      description: Processes a payment for a project using Stripe
+      operationId: processPayment
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentRequest'
+      responses:
+        '200':
+          description: Payment processed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentResponse'
+        '400':
+          description: Bad request - Invalid payment data
+        '401':
+          description: Unauthorized
+        '500':
+          description: Payment processing failed
+
+  /v1/projects/{project_id}/user-roles:
+    post:
+      tags:
+        - User Roles
+      summary: Add user roles to a project
+      description: Adds user roles and expertises to a project
+      operationId: addProjectUserRoles
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddProjectUserRolesRequest'
+      responses:
+        '200':
+          description: User roles added successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRolesResponse'
+        '400':
+          description: Bad request
+        '404':
+          description: Project not found
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+
+  /v1/projects/{project_id}/user-roles/{org_user_id}:
+    put:
+      tags:
+        - User Roles
+      summary: Update user roles for a project
+      description: Updates user roles for a project. Completely replaces existing roles.
+      operationId: updateProjectUserRoles
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: org_user_id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProjectUserRolesRequest'
+      responses:
+        '200':
+          description: User roles updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRolesResponse'
+        '400':
+          description: Bad request
+        '404':
+          description: Project or user not found
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+
+  /v1/assessment-items:
+    get:
+      tags:
+        - Assessments
+      summary: List all assessment items
+      description: |
+        Returns all assessment items accessible to the authenticated user. 
+        For admin users, returns items from projects they admin or assessments they are assigned to.
+        User ID is extracted from JWT token.
+      operationId: listAssessmentItems
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListAssessmentItemsResponse'
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+
+  /v1/discussion-threads/{discussion_thread_id}/items:
+    get:
+      tags:
+        - Discussion Threads
+      summary: List discussion thread items
+      description: Returns all messages in a discussion thread
+      operationId: listDiscussionThreadItems
+      parameters:
+        - name: discussion_thread_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Discussion thread ID
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscussionThread'
+        '400':
+          description: Bad request - Invalid discussion thread ID
+        '401':
+          description: Unauthorized
+        '404':
+          description: Discussion thread not found
+        '500':
+          description: Internal server error
+
+    post:
+      tags:
+        - Discussion Threads
+      summary: Create a discussion thread item
+      description: Adds a message to a discussion thread. Message ID is generated server-side.
+      operationId: createDiscussionThreadItem
+      parameters:
+        - name: discussion_thread_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Discussion thread ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateDiscussionThreadItemRequest'
+      responses:
+        '200':
+          description: Discussion thread item created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscussionThreadItemResponse'
+        '400':
+          description: Bad request - Invalid message data
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+
+  /v1/uocs:
+    get:
+      tags:
+        - UoCs
+      summary: List all Units of Competency
+      description: Returns all UoCs with their associated Qualifications
+      operationId: listUoCs
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListUoCsResponse'
+        '500':
+          description: Internal server error
+
+  /v1/files/upload-signed-url:
+    post:
+      tags:
+        - Files
+      summary: Generate a signed URL for file upload
+      description: Generates a signed URL for uploading files to GCS (Google Cloud Storage)
+      operationId: generateSignedUrl
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateSignedUrlRequest'
+      responses:
+        '200':
+          description: Signed URL generated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SignedUrlResponse'
+        '400':
+          description: Bad request - Invalid file parameters
+        '401':
+          description: Unauthorized
+        '500':
+          description: Failed to generate signed URL
+
+  /v1/org-users:
+    post:
+      tags:
+        - IAM
+      summary: Create an organization user
+      description: Creates a new organization user or associates an existing user with an organization
+      operationId: createOrgUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrgUserRequest'
+      responses:
+        '200':
+          description: Organization user created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrgUserResponse'
+        '400':
+          description: Bad request - Invalid user data
+        '401':
+          description: Unauthorized
+        '500':
+          description: Internal server error
+
+  /v1/orgs/{org_id}/users:
+    get:
+      tags:
+        - IAM
+      summary: List organization users
+      description: Returns all users in an organization
+      operationId: listOrgUsers
+      parameters:
+        - name: org_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Organization ID
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListOrgUsersResponse'
+        '400':
+          description: Bad request
+        '401':
+          description: Unauthorized
+        '404':
+          description: Organization not found
+        '500':
+          description: Internal server error
+
+
