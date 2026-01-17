@@ -11,7 +11,7 @@ TEST_NAME="06-test-assessment-items"
 log_info "=== $TEST_NAME ==="
 
 # Get assessment ID (prefer KBA from previous test)
-ASSESSMENT_ID=""
+ASSESSMENT_ID="df4036a5-ab7d-4fac-822a-b3dfd42e1746-knowledge_based"
 if [ -f "/tmp/test-kba-assessment-id.txt" ]; then
     ASSESSMENT_ID=$(cat /tmp/test-kba-assessment-id.txt)
     log_info "Using existing KBA Assessment ID: $ASSESSMENT_ID"

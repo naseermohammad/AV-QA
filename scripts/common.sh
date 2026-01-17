@@ -4,6 +4,7 @@
 
 # Default configuration
 API_BASE_URL="${API_BASE_URL:-https://ace-validator-from-proto-production.up.railway.app}"
+#API_BASE_URL="${API_BASE_URL:-http://localhost:8080}"
 RESPONSES_DIR="responses"
 TEST_RESULTS_LOG="test-results.log"
 
@@ -11,8 +12,8 @@ TEST_RESULTS_LOG="test-results.log"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-if [ -f "$PROJECT_ROOT/tokens/tokens.env" ]; then
-    source "$PROJECT_ROOT/tokens/tokens.env"
+if [ -f "$PROJECT_ROOT/scripts/tokens/tokens.env" ]; then
+    source "$PROJECT_ROOT/scripts/tokens/tokens.env"
 elif [ -f "tokens/tokens.env" ]; then
     source tokens/tokens.env
 fi
